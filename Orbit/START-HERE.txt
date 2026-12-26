@@ -1,4 +1,4 @@
-Orbit · 领航观景舱  |  Windows 版
+Orbit · 领航观景舱  |  macOS 和 Windows 版
 
 先解压整个 ZIP，不要从压缩包内直接运行。
 
@@ -7,7 +7,15 @@ Orbit · 领航观景舱  |  Windows 版
   点击右上角行星切换四幕。独立预览不连接客户端，不显示真实任务数据。
   5 秒开屏可点击或按键跳过。在行星设置中可重播或关闭启动开屏。
 
-用作 ChatGPT / Codex 桌面背景
+macOS 使用 ChatGPT / Codex 桌面背景
+  适用于官方 Electron 版（com.openai.codex）。需要 Node.js 22.4+，可使用客户端内置版本。
+  本机随机调试端口可能被其他本机进程访问，请只在可信设备上使用。
+  保存工作，按 Command + Q 完全退出 ChatGPT，双击 Orbit.command，保持终端窗口打开。
+  按 Option + Shift + O 打开设置，P 控制壁纸，H 控制 HUD（均配合 Option + Shift）。
+  在终端按 Control + C 移除主题，完全退出客户端后调试端口才会关闭。
+  详见 README.md 的 macOS 章节。
+
+Windows 使用 ChatGPT / Codex 桌面背景
   适配 Windows 的 OpenAI.Codex 桌面包，已测试版本 26.1218.5643.0。
   需要 Node.js 22.4+（建议 24）及系统 .NET Framework 编译器。
   Node.js 下载：https://nodejs.org/
@@ -27,7 +35,7 @@ Orbit · 领航观景舱  |  Windows 版
   Alt + Shift + P    暂停或播放壁纸
   Alt + Shift + H    暂停或播放 HUD
 
-卸载与恢复原版
+Windows 卸载与恢复原版
   保存工作，从系统托盘退出客户端，双击 Uninstall.cmd 移除本版本的两个快捷方式。
   再用原快捷方式启动。可以删除解压文件夹。不会删除会话、主题偏好，
   也不会清理其他版本共用的 %LOCALAPPDATA%\OrbitCabin\OrbitWindow.exe。

@@ -1,6 +1,6 @@
 # Orbit · ChatGPT 观景舱
 
-[直接预览](index.html) · [四幕对照](Scenes.jpg) · [Windows 启动器](Orbit.cmd)
+[直接预览](index.html) · [四幕对照](Scenes.jpg) · [macOS 启动器](Orbit.command) · [Windows 启动器](Orbit.cmd)
 
 直接用浏览器打开 `index.html` 可以看四幕动画、切换背景、暂停。预览不连接客户端，日志和用量会留空。
 
@@ -8,9 +8,42 @@
 
 同帧对照：[Terra](Terra-Comparison.jpg) · [Sol](Sol-Comparison.jpg)。左侧为纯 Cycles，右侧为当前的 Eevee 人物与 Cycles 背景。
 
-固定到开始菜单：运行 Install.cmd 后，在开始菜单搜索「Codex + Orbit」，右键选择「固定到“开始”」。也可直接右键解压后的 Codex + Orbit.exe 固定。请保留整个文件夹，卸载前先取消固定。
+## macOS
+
+**双击启动** · 打开 `ChatGPT + Orbit.app`，四套场景随应用打包，运行时无需打开终端。你可以将它移到「应用程序」或拖入程序坞。需要已安装的官方客户端和可用的 Node.js 22.4+，启动器会自动查找客户端内置版本。
+
+- 如果 ChatGPT 已在普通模式下运行，保存工作后在提示中选择「重新启动」。选择「取消」会保留当前会话。
+- 进入会话后按 **⌥⇧O** 打开主题设置。点菜单栏的月亮图标可显示 ChatGPT，或选择「停止主题并退出 Orbit」。
+- 主题使用本机随机调试端口。其他本机进程也可能访问该接口。完全退出 ChatGPT 才会关闭端口，Orbit 也会随之退出。
+
+**从源码打包** · 在装有 Xcode 命令行工具的 Mac 上，从仓库根目录执行 `./Orbit/macos/build.zsh`，生成 `releases/ChatGPT + Orbit.app`。启动器支持 macOS 13 及以上，采用本机临时签名，未经 Apple 公证。
+
+**终端方式**
+
+支持安装在 `/Applications` 或 `~/Applications` 的官方 Electron 版 `ChatGPT.app` 和 `Codex.app`（`com.openai.codex`）。在 Apple Silicon、ChatGPT 26.1218.51550 上验证了主进程、调试接口和窗口识别。旧版原生 ChatGPT 没有此接口。
+
+1. 保存工作，在 ChatGPT 中按 **⌘Q** 完全退出。只点红色关闭按钮，应用可能仍在后台运行。
+2. 双击 [Orbit.command](Orbit.command) 并保持终端窗口打开。它会查找系统、Homebrew 或客户端内置的 Node.js 22.4+。也可以从仓库根目录运行以下命令。
+
+   ```sh
+   ./Orbit/Orbit.command
+   ```
+
+3. 打开会话，点击右上角行星或按 **⌥ Option + Shift + O** 打开设置。**⌥ Option + Shift + P** 控制壁纸，**⌥ Option + Shift + H** 控制 HUD。点击行星旁的箭头可移动会话列。
+4. 在终端按 **Control + C** 移除本次加载的主题。按 **⌘Q** 完全退出客户端才会关闭调试端口。之后从原图标启动即可恢复默认体验。无须卸载，也不会改写应用包。
+
+启动器校验 OpenAI 签名、主程序路径和本机随机端口的监听进程，仅向符合条件的会话窗口加载主题。其他本机进程也可能通过调试接口访问客户端，请只在可信设备上使用。仅预览时直接打开 [index.html](index.html)。
+
+**排查连接问题**
+
+- 从仓库根目录运行 `./Orbit/Orbit.command --check`，只检查本机状态，不启动或退出应用。若已有 Node.js 22.4+，也可运行 `node Orbit/launch.mjs --check`。
+- 如果解压后脚本缺少执行权限，可运行 `zsh Orbit/Orbit.command`。如果找不到兼容的 Node.js，请安装 Node.js 24。
+- 如果检测到客户端运行中但没有已验证的接口，先用 ⌘Q 退出，再从 Orbit 启动。请勿同时运行多个主题启动器。
+- 启动器使用默认配置目录 `~/Library/Application Support/Codex`。客户端升级可能更改窗口标记或路径。请在报告问题时注明客户端版本和启动器提示。
 
 ## 在 Windows 桌面端使用
+
+固定到开始菜单：运行 Install.cmd 后，在开始菜单搜索「Codex + Orbit」，右键选择「固定到“开始”」。也可直接右键解压后的 Codex + Orbit.exe 固定。请保留整个文件夹，卸载前先取消固定。
 
 适配本机的 ChatGPT（MSIX 包 `OpenAI.Codex`，26.1218.5643.0），需要 Node.js 22.4+ 和系统自带的 .NET Framework 编译器。本机使用 Node.js 24。无需管理员权限。
 
@@ -69,4 +102,4 @@ node Orbit\build.mjs
 - **角色形象**：Astra 的角色形象来自 **ZipZipPipe**，受非商用协议约束，仅限非商业使用。模型和插件的 MIT 许可均不包含角色形象的商业使用权。
 - **插件代码**：Orbit 插件本身的原创代码采用 [MIT 许可证](../LICENSE)。
 - **3D 模型与绑定**：由 **ardrxrd** 制作，源自 [xxxxxxur/GPT_Astra_--_blender--](https://github.com/xxxxxxur/GPT_Astra_--_blender--)，采用 [MIT 许可证](../LICENSE-MODEL)。
-- **第三方组件**：Windows 启动器使用了 [Codex Prism](https://github.com/XiGuaOhh/codex-prism/tree/98d1c95369462f023b6ad519edfd2980ef63d44c) 的 `win-codex-native.cs` 和 `target-filter.mjs`。这两个文件保留 [GPL-3.0-only](prism/LICENSE) 许可，包含它们的组合版本不能仅按 MIT 分发。
+- **第三方组件**：桌面启动器使用了 [Codex Prism](https://github.com/XiGuaOhh/codex-prism/tree/98d1c95369462f023b6ad519edfd2980ef63d44c) 的 `win-codex-native.cs` 和 `target-filter.mjs`。这两个文件保留 [GPL-3.0-only](prism/LICENSE) 许可，包含它们的组合版本不能仅按 MIT 分发。

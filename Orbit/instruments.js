@@ -73,7 +73,7 @@ function instrumentArt() {
     pen.restore();
   }
   function type(value, x, y, size = 12, alpha = 0.85, color = white, align = "left") {
-    pen.font = "500 " + size + 'px "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace';
+    pen.font = "500 " + size + 'px "Cascadia Mono", Consolas, Menlo, "PingFang SC", "Microsoft YaHei UI", monospace';
     pen.globalAlpha = alpha * gain;
     pen.fillStyle = color;
     pen.textAlign = align;

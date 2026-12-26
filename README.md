@@ -1,18 +1,41 @@
 # Orbit · 领航观景舱
 
-为 Windows 版 ChatGPT / Codex 桌面客户端制作的非官方动态主题。Astra 站在舷窗前，任务环围绕她面前的光点展开。切换模型可以改变窗外景色，暂停壁纸后，玻璃上的仪表仍能独立运行。
+为 macOS 和 Windows 版 ChatGPT / Codex 桌面客户端制作的非官方动态主题。Astra 站在舷窗前，任务环围绕她面前的光点展开。切换模型可以改变窗外景色，暂停壁纸后，玻璃上的仪表仍能独立运行。
 
 ![四幕实景：左上 Luna、右上 Terra、左下 Sol、右下 Astra](Orbit/Scenes.jpg)
-
-固定到开始菜单：运行 Install.cmd 后，在开始菜单搜索「Codex + Orbit」，右键选择「固定到“开始”」。也可直接右键解压后的 Codex + Orbit.exe 固定。请保留整个文件夹，卸载前先取消固定。
 
 ## 开始使用
 
 **只看壁纸**：将仓库下载并解压，用支持 WebGL 2 的现代浏览器打开 [Orbit/index.html](Orbit/index.html)。四幕视频和遮挡数据已打包，无需安装 Blender 或运行构建命令。独立预览不连接客户端，日志和统计留空。
 
-**用作会话背景**：需要 Windows、Node.js 22.4 或更高版本和系统自带的 .NET Framework 编译器。已在桌面包 OpenAI.Codex 26.1218.5643.0 上适配。客户端升级可能影响布局和状态识别。
-
 > 启动器会在本机 127.0.0.1 的随机端口开启调试接口。其他本机进程也可能通过该接口访问客户端。请仅在可信设备上使用，且不要同时运行其他主题启动器。
+
+### macOS
+
+**双击启动** · 打开 `ChatGPT + Orbit.app`，四套场景随应用打包，运行时无需打开终端。你可以将它移到「应用程序」或拖入程序坞。需要已安装的官方客户端和可用的 Node.js 22.4+，启动器会自动查找客户端内置版本。
+
+- 如果 ChatGPT 已在普通模式下运行，保存工作后在提示中选择「重新启动」。选择「取消」会保留当前会话。
+- 进入会话后按 **⌥⇧O** 打开主题设置。点菜单栏的月亮图标可显示 ChatGPT，或选择「停止主题并退出 Orbit」。
+- 主题使用本机随机调试端口。其他本机进程也可能访问该接口。完全退出 ChatGPT 才会关闭端口，Orbit 也会随之退出。
+
+**从源码打包** · 在装有 Xcode 命令行工具的 Mac 上，从仓库根目录执行 `./Orbit/macos/build.zsh`，生成 `releases/ChatGPT + Orbit.app`。启动器支持 macOS 13 及以上，采用本机临时签名，未经 Apple 公证。
+
+**终端方式**
+
+支持官方 Electron 版 ChatGPT / Codex（应用标识 `com.openai.codex`）。在 Apple Silicon 上使用 ChatGPT 26.1218.51550 验证了窗口连接。旧版原生 ChatGPT 不支持此方式。
+
+1. 保存工作，在 ChatGPT 里按 **⌘Q** 完全退出。
+2. 双击 [Orbit/Orbit.command](Orbit/Orbit.command)，保持终端窗口打开。启动器会查找 Node.js 22.4+，也可使用应用自带的兼容版本。无需 .NET，无需修改应用包。
+3. 进入会话，点右上角行星或按 **⌥ Option + Shift + O**。下表中的 Alt 在 Mac 上对应 Option。
+4. 在终端按 **Control + C** 移除主题。用 **⌘Q** 退出客户端后调试端口才会关闭。需要原版外观时，从原图标启动。
+
+也可在仓库根目录运行 `./Orbit/Orbit.command`。详见 [Mac 启动与排查](Orbit/README.md#macos)。
+
+### Windows
+
+固定到开始菜单：运行 Install.cmd 后，在开始菜单搜索「Codex + Orbit」，右键选择「固定到“开始”」。也可直接右键解压后的 Codex + Orbit.exe 固定。请保留整个文件夹，卸载前先取消固定。
+
+需要 Node.js 22.4 或更高版本和系统自带的 .NET Framework 编译器。已在桌面包 OpenAI.Codex 26.1218.5643.0 上适配。客户端升级可能影响布局和状态识别。
 
 1. 保存工作，从系统托盘彻底退出 ChatGPT。
 2. 将文件夹放在固定位置，双击 [Install.cmd](Orbit/Install.cmd)，再从桌面或开始菜单打开 **Codex + Orbit**。每次从这里启动都会同时加载主题，启动器在后台运行，不打开命令行窗口。首次运行会编译本地窗口助手。也可以免安装运行 [Orbit.cmd](Orbit/Orbit.cmd)。
@@ -53,4 +76,4 @@
 - **角色形象**：Astra 的角色形象来自 **ZipZipPipe**，受非商用协议约束，仅限非商业使用。模型和插件的 MIT 许可均不包含角色形象的商业使用权。
 - **插件代码**：Orbit 插件本身的原创代码采用 [MIT 许可证](LICENSE)。
 - **3D 模型与绑定**：由 **ardrxrd** 制作，源自 [xxxxxxur/GPT_Astra_--_blender--](https://github.com/xxxxxxur/GPT_Astra_--_blender--)，采用 [MIT 许可证](LICENSE-MODEL)。
-- **第三方组件**：Windows 启动器使用了 [Codex Prism](https://github.com/XiGuaOhh/codex-prism/tree/98d1c95369462f023b6ad519edfd2980ef63d44c) 的 `win-codex-native.cs` 和 `target-filter.mjs`。这两个文件保留 [GPL-3.0-only](Orbit/prism/LICENSE) 许可，包含它们的组合版本不能仅按 MIT 分发。
+- **第三方组件**：桌面启动器使用了 [Codex Prism](https://github.com/XiGuaOhh/codex-prism/tree/98d1c95369462f023b6ad519edfd2980ef63d44c) 的 `win-codex-native.cs` 和 `target-filter.mjs`。这两个文件保留 [GPL-3.0-only](Orbit/prism/LICENSE) 许可，包含它们的组合版本不能仅按 MIT 分发。

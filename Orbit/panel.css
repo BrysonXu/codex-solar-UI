@@ -1,6 +1,6 @@
 :host {
   font:
-    14px/1.45 "Segoe UI Variable",
+    14px/1.45 -apple-system, "PingFang SC", "Segoe UI Variable",
     "Microsoft YaHei UI",
     sans-serif;
   color: #edf6ff;

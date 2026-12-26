@@ -1,17 +1,17 @@
-// Windows, Node 22+. The companion serves no network requests. Media is moved
+// Windows and macOS, Node 22.4+. The companion serves no network requests. Media is moved
 // to the verified desktop renderer as Blob parts; never accept a path from it.
 import { execFileSync } from "node:child_process";
 import { readFileSync, mkdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { createMacProbe } from "./macos.mjs";
 import { isEligibleCodexTarget } from "./prism/target-filter.mjs";
 
 process.chdir(dirname(fileURLToPath(import.meta.url)));
 const scenes = ["Luna", "Terra", "Sol", "Astra"];
 const read = (path) => readFileSync(path, "utf8").replace(/^\uFEFF/, "");
-const helperDir = join(process.env.LOCALAPPDATA, "OrbitCabin");
-const helper = join(helperDir, "OrbitWindow.exe");
+const mac = process.platform === "darwin";
 const scripts = ["planes.js", "signals.js", "projection.js", "instruments.js", "ignition.js", "orbit.js"]
   .map(read)
   .join("\n");
@@ -26,20 +26,23 @@ const bundle =
   scripts +
   "\nreturn window.__orbitCabin.request();})()";
 
-function prepare() {
+function createWindowsProbe() {
+  const helperDir = join(process.env.LOCALAPPDATA, "OrbitCabin");
+  const helper = join(helperDir, "OrbitWindow.exe");
   const sources = ["Windows.cs", join("prism", "win-codex-native.cs")];
-  if (existsSync(helper) && sources.every((file) => statSync(file).mtimeMs < statSync(helper).mtimeMs))
-    return;
-  mkdirSync(helperDir, { recursive: true });
-  const compiler = join(process.env.SystemRoot, "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
-  execFileSync(compiler, ["/nologo", "/target:exe", "/out:" + helper, ...sources], {
-    windowsHide: true,
-    stdio: "inherit",
-  });
+  if (!existsSync(helper) || sources.some((file) => statSync(file).mtimeMs >= statSync(helper).mtimeMs)) {
+    mkdirSync(helperDir, { recursive: true });
+    const compiler = join(process.env.SystemRoot, "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
+    execFileSync(compiler, ["/nologo", "/target:exe", "/out:" + helper, ...sources], {
+      windowsHide: true,
+      stdio: "inherit",
+    });
+  }
+  return function probe(action = "check") {
+    return execFileSync(helper, [action], { windowsHide: true, encoding: "utf8", timeout: 12000 }).trim();
+  };
 }
-function probe(action = "check") {
-  return execFileSync(helper, [action], { windowsHide: true, encoding: "utf8", timeout: 12000 }).trim();
-}
+
 async function localJSON(base, route) {
   const response = await fetch(base + route, { redirect: "error", signal: AbortSignal.timeout(2500) });
   if (!response.ok) throw Error("桌面接口不可用");
@@ -138,32 +141,46 @@ async function connect(target, port) {
 }
 
 async function main() {
-  prepare();
+  if (!mac && process.platform !== "win32") throw Error("桌面启动器仅支持 macOS 和 Windows。");
+  const probe = mac ? createMacProbe() : createWindowsProbe();
   const checkOnly = process.argv.includes("--check");
+  const background = mac && process.argv.includes("--background");
+  const parent = process.ppid;
   const state = probe(checkOnly ? "check" : "start");
   if (checkOnly) {
     console.log(
       /^\d/.test(state)
         ? "已验证本机客户端"
         : state === "running"
-          ? "客户端正在运行，未启用主题接口。"
+          ? "客户端正在运行，未检测到已验证的主题接口。"
           : "客户端未启动。",
     );
     return;
   }
   if (state === "running") {
-    console.log("请保存工作，从系统托盘彻底退出 ChatGPT，再运行 Orbit.cmd。不会关闭当前会话。");
+    if (background) {
+      // The menu bar app can offer a normal, user-confirmed restart.
+      process.exitCode = 2;
+      return;
+    }
+    console.log(
+      mac
+        ? "请保存工作，在 ChatGPT 中按 ⌘Q 完全退出，再运行 Orbit.command。不会关闭当前会话。"
+        : "请保存工作，从系统托盘彻底退出 ChatGPT，再运行 Orbit.cmd。不会关闭当前会话。",
+    );
     process.exitCode = 1;
     return;
   }
   console.log(
-    "Orbit  /  本地主题正在运行。Alt + Shift + O 打开设置。保持本窗口运行，Ctrl+C 卸载当前主题。",
+    `Orbit  /  ${mac ? "Option" : "Alt"} + Shift + O 打开设置。保持本窗口运行，Ctrl+C 卸载当前主题。`,
+    "\n调试端口仅在完全退出客户端后关闭。",
   );
   const active = new Map();
   let misses = 0,
     stopping = false,
     lastVerified = "";
-  process.once("SIGINT", async () => {
+  async function stop() {
+    if (stopping) return;
     stopping = true;
     await Promise.allSettled(
       [...active.values()].map(async (client) => {
@@ -172,19 +189,25 @@ async function main() {
       }),
     );
     process.exit(0);
-  });
+  }
+  process.once("SIGINT", stop);
+  if (mac) {
+    process.once("SIGTERM", stop);
+    process.once("SIGHUP", stop);
+  }
   while (!stopping) {
+    if (background && (process.ppid !== parent || parent === 1)) return stop();
     // Avoid spawning a helper on every idle frame: a previously verified, open
     // socket is bound to that process. Recheck ownership before any new connection.
     const info =
       active.size && [...active.values()].some((c) => c.socket.readyState === 1) ? lastVerified : probe();
     const [port, path] = info.split(" ");
     if (!path) {
+      if (lastVerified && info === "closed") break;
       if (++misses > 18) {
         if (!active.size) throw Error("未找到可验证的本地窗口。请检查客户端版本。");
         break;
       }
-      if (active.size && info === "closed") break;
       await delay(1100);
       continue;
     }
@@ -208,7 +231,8 @@ async function main() {
         }
         await active.get(target.id).sync();
       }
-      if (pages.length) misses = 0;
+      // On macOS the last window can close while the app remains in the Dock.
+      if (pages.length || (mac && lastVerified)) misses = 0;
       else if (++misses > 24) throw Error("未找到 ChatGPT 对话页");
     } catch (err) {
       if (++misses >= 10) throw err;

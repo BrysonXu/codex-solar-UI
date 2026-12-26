@@ -91,11 +91,12 @@
       '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/>',
     ),
   };
+  const optionKey = navigator.platform.startsWith("Mac") ? "Option" : "Alt";
   const shell = document.createElement("section");
   shell.id = "shell";
   shell.innerHTML = `
 <button id="align" aria-label="会话左移" aria-pressed="false" hidden>${svg('<path d="M4 4v16M20 12H9m5-5-5 5 5 5"/>')}</button>
-<button id="restore" title="观景舱设置 · Alt+Shift+O" aria-label="观景舱设置" aria-expanded="false" aria-controls="preferences">${icons.logo}</button>
+<button id="restore" title="观景舱设置 · ${optionKey}+Shift+O" aria-label="观景舱设置" aria-expanded="false" aria-controls="preferences">${icons.logo}</button>
 <aside id="preferences" hidden aria-label="观景舱设置">
   <header>${icons.logo}<strong>观景舱</strong><small id="scene"></small>
     <button id="dismiss" aria-label="关闭设置">${icons.close}</button>
@@ -131,7 +132,7 @@
   };
   for (const b of list("button")) {
     b.type = "button";
-    if (b.ariaLabel) b.title = b.ariaLabel;
+    if (b.ariaLabel && !b.title) b.title = b.ariaLabel;
   }
   const empty = {
     task: ["idle", ""],
@@ -289,7 +290,8 @@
     ]) {
       const button = $("#" + id);
       button.querySelector("span").innerHTML = stopped ? icons.play : icons.pause;
-      button.title = button.ariaLabel = (stopped ? "播放" : "暂停") + label;
+      button.ariaLabel = (stopped ? "播放" : "暂停") + label;
+      button.title = button.ariaLabel + " · " + optionKey + "+Shift+" + (id === "pause" ? "P" : "H");
       button.setAttribute("aria-pressed", String(!stopped));
     }
   }
